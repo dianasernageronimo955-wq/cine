@@ -1,210 +1,763 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CINE PLANET HUÁNUCO - Sistema Completo</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+<title>CINE PLANET | Vive el cine</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
-body{font-family:'Poppins',sans-serif;background:#0B0B18;color:white}
-.seat{width:32px;height:32px;border-radius:8px 8px 4px 4px;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;font-weight:700}
-.seat-libre{background:#22c55e;color:white}
-.seat-select{background:#E50914;color:white;transform:scale(1.1)}
-.seat-ocup{background:#3f3f46;color:#71717a;cursor:not-allowed}
-.tab-act{background:#E50914!important;color:white!important}
-input,select{color:black!important}
+:root{
+ --red:#e50920;
+ --red2:#ff3045;
+ --black:#080808;
+ --card:#171717;
+ --gray:#aaa;
+ --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+ background:var(--black);
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ position:sticky;top:0;z-index:100;
+ background:#101010;
+ border-bottom:2px solid var(--red);
+ padding:15px 5%;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;flex-wrap:wrap;
+}
+.logo{font-size:27px;font-weight:900;color:var(--red)}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--red)}
+button{
+ background:var(--red);color:white;border:0;
+ padding:11px 16px;border-radius:6px;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{background:#b80016}
+button.secondary{background:#333}
+input,select,textarea{
+ background:#222;color:white;border:1px solid #444;
+ border-radius:6px;padding:12px;width:100%;margin:8px 0;
+}
+section{padding:45px 6%}
+h2{font-size:25px;border-left:4px solid var(--red);padding-left:12px;margin-bottom:25px}
+h3{margin-bottom:10px}
+.hero{
+ min-height:430px;padding:100px 8%;
+ display:flex;align-items:center;
+ background:linear-gradient(90deg,#050505 10%,#050505aa 65%,transparent),
+ url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600') center/cover;
+}
+.hero h1{font-size:55px;margin-bottom:15px}
+.hero p{color:#ddd;margin-bottom:22px;max-width:500px;line-height:1.6}
+.tag{color:#ff5365;font-weight:bold}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:20px;
+}
+.card{
+ background:var(--card);border:1px solid #292929;
+ border-radius:10px;overflow:hidden;
+}
+.card img{width:100%;height:260px;object-fit:cover}
+.content{padding:15px}
+.content p{font-size:13px;color:var(--gray);margin:9px 0}
+.content button{width:100%;margin-top:7px}
+.panel{
+ background:var(--card);border:1px solid #333;
+ border-radius:12px;padding:22px;margin-bottom:20px;
+}
+.small{font-size:13px;color:var(--gray)}
+.result{color:#ff6372;margin-top:12px;line-height:1.6}
+.row{display:flex;gap:15px;flex-wrap:wrap}
+.row>*{flex:1;min-width:180px}
+.seats{
+ display:grid;grid-template-columns:repeat(8,1fr);
+ gap:9px;max-width:440px;margin:25px auto;
+}
+.seat{
+ background:#16864b;padding:13px 2px;
+ text-align:center;border-radius:6px;
+ cursor:pointer;font-size:12px;
+}
+.seat.selected{background:var(--red)}
+.seat.occupied{background:#555;cursor:not-allowed}
+.screen{
+ background:#eee;color:#111;text-align:center;
+ padding:10px;max-width:440px;margin:20px auto;
+ border-radius:50% 50% 5px 5px;
+}
+.legend{display:flex;justify-content:center;gap:20px;font-size:12px;flex-wrap:wrap}
+.movie-actions{display:flex;gap:8px}
+.badge{background:#292929;padding:5px 9px;border-radius:20px;font-size:11px}
+.stat{background:#202020;padding:20px;border-radius:10px;text-align:center}
+.stat strong{font-size:27px;color:var(--red);display:block;margin-top:8px}
+.chat{position:fixed;right:20px;bottom:20px;z-index:200}
+.chatbox{
+ display:none;width:min(340px,90vw);height:420px;
+ background:#171717;border:1px solid var(--red);
+ border-radius:12px;overflow:hidden;margin-bottom:10px;
+}
+.chat-head{background:var(--red);padding:15px;font-weight:bold}
+.chat-messages{height:290px;padding:12px;overflow:auto;font-size:13px}
+.message{background:#292929;padding:10px;margin:7px 0;border-radius:8px}
+footer{background:#111;text-align:center;padding:35px;color:#888}
+footer strong{color:var(--red)}
+.hidden{display:none!important}
+#qr{background:white;padding:12px;display:inline-block;margin-top:15px}
+@media(max-width:700px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero h1{font-size:38px}
+ section{padding:35px 4%}
+}
+@media print{
+ header,footer,.chat,button{display:none!important}
+ body{background:white;color:black}
+ .panel{background:white;color:black}
+}
 </style>
 </head>
+
 <body>
 
-<!-- HEADER -->
-<header class="bg-[#E50914] p-4 sticky top-0 z-50 flex justify-between items-center">
-<div class="flex items-center gap-2"><div class="bg-white text-[#E50914] font-black px-3 py-1 rounded-lg">CINE</div><div class="font-black text-xl leading-none">PLANET<br><span class="text-[10px] tracking-widest font-normal">HUÁNUCO • SISTEMA</span></div></div>
-<div class="flex gap-2 text-sm">
-<button onclick="showTab('cartelera')" id="btn-cartelera" class="tab-act bg-white/20 px-3 py-2 rounded-full font-bold">🎬 Cartelera</button>
-<button onclick="showTab('dulceria')" id="btn-dulceria" class="bg-white/20 px-3 py-2 rounded-full font-bold">🍿 Dulcería</button>
-<button onclick="showTab('admin')" id="btn-admin" class="bg-black px-3 py-2 rounded-full font-bold">📊 Admin</button>
-</div>
+<header>
+ <div class="logo">🎬 CINE PLANET</div>
+ <nav>
+  <a href="#inicio">Inicio</a>
+  <a href="#cartelera">Películas</a>
+  <a href="#reservas">Reservas</a>
+  <a href="#combos">Combos</a>
+  <a href="#club">Club VIP</a>
+  <a href="#eventos">Eventos</a>
+  <a href="#admin">Administración</a>
+ </nav>
 </header>
 
-<!-- AVISO -->
-<div class="bg-yellow-400 text-black text-center py-2 text-xs font-bold">✅ SISTEMA COMPLETO PARA EXAMEN • Diana S. Gerónimo • Huánuco 2026</div>
-
-<!-- ============ CARTELERA ============ -->
-<div id="tab-cartelera" class="max-w-6xl mx-auto p-4">
-<h1 class="text-3xl font-black mt-2">Vive el Cine en Huánuco 🍿</h1>
-<p class="text-gray-400 text-sm">Elige película, horario, sala y tus asientos. Paga con Yape, Plin o Tarjeta.</p>
-
-<!-- PELICULAS -->
-<h2 class="font-black text-xl mt-6 mb-3">1. Elige Película 🎬</h2>
-<div id="peliculas" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
-
-<!-- HORARIOS Y SALA -->
-<h2 class="font-black text-xl mt-8 mb-3">2. Elige Horario y Sala 🕒</h2>
-<div class="bg-white/10 p-4 rounded-2xl">
-<p class="text-sm mb-2">Película seleccionada: <b id="pel-sel" class="text-yellow-400">Ninguna - elige arriba</b></p>
-<div id="horarios" class="flex flex-wrap gap-2"></div>
-<p class="text-xs text-gray-400 mt-3">Salas: Sala 1 (2D - 80 asientos) • Sala 2 (3D - 60 asientos) • Sala 3 (VIP - 40 asientos)</p>
+<!-- INICIO -->
+<div class="hero" id="inicio">
+ <div>
+  <span class="tag">TU EXPERIENCIA CINEMATOGRÁFICA</span>
+  <h1>EL CINE SE<br>VIVE AQUÍ</h1>
+  <p>Descubre grandes historias, elige tus asientos favoritos y disfruta de una experiencia cinematográfica diferente.</p>
+  <button onclick="go('cartelera')">EXPLORAR CARTELERA</button>
+  <button class="secondary" onclick="go('reservas')">RESERVAR AHORA</button>
+ </div>
 </div>
 
-<!-- ASIENTOS -->
-<h2 class="font-black text-xl mt-8 mb-3">3. Elige tus Asientos 💺</h2>
-<div class="bg-white/10 p-4 rounded-2xl">
-<div class="bg-white text-black text-center py-2 rounded-lg font-black mb-4">📽️ PANTALLA</div>
-<div class="flex justify-center gap-2 text-[11px] mb-3"><span>🟩 Libre</span><span>🟥 Tu asiento</span><span>⬛ Ocupado</span></div>
-<div id="asientos" class="flex flex-col items-center gap-1.5"></div>
-<p class="text-center mt-3 text-sm">Asientos elegidos: <b id="asientos-sel" class="text-yellow-400">Ninguno</b> • Total boletos: <b id="total-boletos" class="text-green-400">S/ 0</b></p>
+<!-- CARTELERA -->
+<section id="cartelera">
+ <h2>🍿 Cartelera de películas</h2>
+ <input id="searchMovie" placeholder="Buscar película..." oninput="renderMovies()">
+ <div class="row">
+  <select id="filterGenre" onchange="renderMovies()">
+   <option value="">Todos los géneros</option>
+   <option>Acción</option><option>Comedia</option>
+   <option>Terror</option><option>Romance</option>
+   <option>Animación</option><option>Ciencia ficción</option>
+  </select>
+  <select id="filterType" onchange="renderMovies()">
+   <option value="">Todas las películas</option>
+   <option value="favorite">Mis favoritas</option>
+  </select>
+ </div>
+ <div class="grid" id="movieGrid"></div>
+</section>
+
+<!-- IA -->
+<section id="ia">
+ <h2>🤖 Recomendaciones inteligentes</h2>
+ <div class="panel">
+  <p>Selecciona tu género favorito y encuentra una película.</p>
+  <select id="genre">
+   <option>Acción</option><option>Comedia</option>
+   <option>Terror</option><option>Romance</option>
+   <option>Animación</option><option>Ciencia ficción</option>
+  </select>
+  <button onclick="recommend()">RECOMENDAR</button>
+  <div id="recommendation" class="result"></div>
+ </div>
+</section>
+
+<!-- DETALLES Y TRAILERS -->
+<section id="detalles">
+ <h2>🎞️ Descubre las películas</h2>
+ <div class="panel">
+  <p>Selecciona una película en la cartelera para consultar sus detalles y tráiler.</p>
+  <div id="movieDetails" class="result">Todavía no has seleccionado una película.</div>
+ </div>
+</section>
+
+<!-- RESERVAS -->
+<section id="reservas">
+ <h2>🎟️ Reservas inteligentes</h2>
+ <div class="panel">
+  <div class="row">
+   <div>
+    <label>Película</label>
+    <select id="movieSelect" onchange="resetSeats()"></select>
+   </div>
+   <div>
+    <label>Fecha</label>
+    <input type="date" id="date">
+   </div>
+   <div>
+    <label>Horario</label>
+    <select id="schedule" onchange="resetSeats()">
+     <option>12:00 PM</option><option>03:00 PM</option>
+     <option>06:00 PM</option><option>09:00 PM</option>
+    </select>
+   </div>
+  </div>
+  <p class="result">Precio de demostración: S/ 15.00 por entrada.</p>
+ </div>
+
+ <h2>🪑 Selecciona tus asientos</h2>
+ <div class="panel">
+  <div class="screen">PANTALLA</div>
+  <div class="seats" id="seatMap"></div>
+  <div class="legend">
+   <span>🟩 Disponible</span>
+   <span>🔴 Seleccionado</span>
+   <span>⬛ Ocupado</span>
+  </div>
+  <p id="seatSummary" class="result"></p>
+  <button onclick="reserve()">CONFIRMAR RESERVA DE DEMOSTRACIÓN</button>
+ </div>
+</section>
+
+<!-- ENTRADAS -->
+<section id="entradas">
+ <h2>📱 Mis entradas digitales</h2>
+ <div class="panel">
+  <div id="ticket">Todavía no tienes entradas de demostración.</div>
+  <div id="qr"></div><br><br>
+  <button onclick="window.print()">IMPRIMIR ENTRADA</button>
+ </div>
+</section>
+
+<!-- COMBOS -->
+<section id="combos">
+ <h2>🍿 Combos y alimentos</h2>
+ <div class="grid" id="comboGrid"></div>
+ <div class="panel">
+  <h3>Mi pedido</h3>
+  <div id="cart"></div>
+  <p id="cartTotal" class="result">Total: S/ 0.00</p>
+ </div>
+</section>
+
+<!-- CLUB -->
+<section id="club">
+ <h2>⭐ CINE PLANET VIP</h2>
+ <div class="panel">
+  <h3>¡Disfruta de tus recompensas!</h3>
+  <p>Acumula puntos con tus compras de demostración.</p>
+  <h1 style="color:#ff3045;margin:20px 0">
+   <span id="points">0</span> puntos
+  </h1>
+  <div class="grid" id="rewards"></div>
+  <p id="rewardMessage" class="result"></p>
+ </div>
+</section>
+
+<!-- FAVORITOS -->
+<section id="favoritos">
+ <h2>❤️ Mis películas favoritas</h2>
+ <div class="grid" id="favoriteGrid"></div>
+</section>
+
+<!-- VOTACIONES -->
+<section id="votacion">
+ <h2>🗳️ Vota por la próxima película</h2>
+ <div class="panel">
+  <p>Ayúdanos a elegir qué película quieres ver próximamente.</p>
+  <select id="voteMovie">
+   <option>Película de superhéroes</option>
+   <option>Película de terror</option>
+   <option>Película de anime</option>
+   <option>Película romántica</option>
+   <option>Película de comedia</option>
+  </select>
+  <button onclick="vote()">VOTAR</button>
+  <div id="votes" class="result"></div>
+ </div>
+</section>
+
+<!-- EVENTOS -->
+<section id="eventos">
+ <h2>🎉 Eventos y noches temáticas</h2>
+ <div class="grid">
+  <div class="card content">
+   <h3>👻 Noche de terror</h3>
+   <p>Disfruta una noche especial de suspenso.</p>
+   <button onclick="eventSignup('Noche de terror')">Me interesa</button>
+  </div>
+  <div class="card content">
+   <h3>🍿 Maratón de películas</h3>
+   <p>Varias películas en una experiencia especial.</p>
+   <button onclick="eventSignup('Maratón de películas')">Me interesa</button>
+  </div>
+  <div class="card content">
+   <h3>🎌 Festival de anime</h3>
+   <p>Una celebración para los amantes del anime.</p>
+   <button onclick="eventSignup('Festival de anime')">Me interesa</button>
+  </div>
+  <div class="card content">
+   <h3>🎂 Cumpleaños</h3>
+   <p>Solicita información para celebrar un cumpleaños.</p>
+   <button onclick="birthday()">Solicitar información</button>
+  </div>
+ </div>
+ <div id="eventMessage" class="result"></div>
+</section>
+
+<!-- NOTIFICACIONES -->
+<section id="notificaciones">
+ <h2>🔔 Notificaciones</h2>
+ <div class="panel">
+  <p id="notification">¡Bienvenido a CINE PLANET!</p>
+  <button onclick="notify()">Ver notificación</button>
+ </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin">
+ <h2>📊 Panel administrativo de demostración</h2>
+ <div class="grid">
+  <div class="stat">Entradas registradas<strong id="adminTickets">0</strong></div>
+  <div class="stat">Puntos acumulados<strong id="adminPoints">0</strong></div>
+  <div class="stat">Productos en pedido<strong id="adminOrders">0</strong></div>
+  <div class="stat">Votos registrados<strong id="adminVotes">0</strong></div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <h3>Actividad de demostración</h3>
+  <canvas id="salesChart" height="110"></canvas>
+ </div>
+ <p class="small">Las estadísticas son datos locales de demostración, no ventas reales.</p>
+</section>
+
+<!-- CHATBOT -->
+<div class="chat">
+ <div class="chatbox" id="chatbox">
+  <div class="chat-head">🤖 Asistente CINE PLANET
+   <span style="float:right;cursor:pointer" onclick="toggleChat()">✖</span>
+  </div>
+  <div class="chat-messages" id="messages">
+   <div class="message">¡Hola! Soy tu asistente virtual. ¿Qué deseas consultar?</div>
+  </div>
+  <div style="padding:10px">
+   <input id="chatInput" placeholder="Escribe tu pregunta..."
+   onkeydown="if(event.key==='Enter')sendMessage()">
+   <button style="width:100%" onclick="sendMessage()">Enviar</button>
+  </div>
+ </div>
+ <button onclick="toggleChat()">💬 ASISTENTE</button>
 </div>
 
-<!-- CLIENTE + PAGO -->
-<h2 class="font-black text-xl mt-8 mb-3">4. Tus Datos + Pago 💳</h2>
-<div class="bg-white/10 p-4 rounded-2xl grid md:grid-cols-2 gap-4">
-<div class="space-y-3">
-<label class="text-sm font-bold">Nombre completo *</label><input id="nombre" placeholder="Ej: Diana Gerónimo" class="w-full p-3 rounded-xl">
-<label class="text-sm font-bold">Correo (te llega tu entrada) *</label><input id="correo" placeholder="ejemplo@gmail.com" class="w-full p-3 rounded-xl">
-<label class="text-sm font-bold">DNI</label><input id="dni" placeholder="12345678" class="w-full p-3 rounded-xl">
-</div>
-<div class="space-y-3">
-<label class="text-sm font-bold">Método de Pago *</label>
-<select id="pago" onchange="cambiarPago()" class="w-full p-3 rounded-xl">
-<option value="Yape">🟣 Yape</option>
-<option value="Plin">🔵 Plin</option>
-<option value="Tarjeta">💳 Tarjeta Visa / Mastercard</option>
-<option value="Efectivo">💵 Efectivo en boletería</option>
-</select>
-<div id="box-yape" class="bg-purple-600 p-3 rounded-xl text-sm">📱 <b>Paga con Yape al:</b> 987 654 321<br>Nombre: Cine Planet Huánuco<br><span class="text-xs">Pon en nota tu código de reserva</span></div>
-<div id="box-tarjeta" class="hidden space-y-2"><input placeholder="Número de tarjeta 4111..." class="w-full p-3 rounded-xl"><div class="flex gap-2"><input placeholder="MM/AA" class="w-1/2 p-3 rounded-xl"><input placeholder="CVV" class="w-1/2 p-3 rounded-xl"></div></div>
-<div class="bg-black/40 p-3 rounded-xl text-sm">Total a pagar: <b id="total-final" class="text-2xl text-yellow-400">S/ 0</b><br><span class="text-xs text-gray-400">Boletos + Dulcería</span></div>
-<button onclick="comprar()" class="w-full bg-[#E50914] py-4 rounded-full font-black text-lg">✅ CONFIRMAR COMPRA Y GENERAR ENTRADA</button>
-</div>
-</div>
-
-<!-- TICKET -->
-<div id="ticket" class="hidden mt-6 bg-white text-black p-5 rounded-2xl text-center">
-<h3 class="font-black text-2xl text-[#E50914]">🎟️ ¡ENTRADA GENERADA!</h3>
-<p id="ticket-info" class="mt-3 text-sm"></p>
-<div class="text-4xl tracking-widest font-black my-3">⬛⬜⬛⬜⬛</div>
-<p class="text-xs text-gray-500">Muestra este código en puerta. Se envió copia a tu correo.</p>
-<button onclick="document.getElementById('ticket').classList.add('hidden')" class="mt-3 bg-black text-white px-5 py-2 rounded-full text-sm">Cerrar</button>
-</div>
-</div>
-
-<!-- ============ DULCERIA ============ -->
-<div id="tab-dulceria" class="hidden max-w-6xl mx-auto p-4">
-<h2 class="text-3xl font-black">🍿 Dulcería</h2>
-<p class="text-gray-400 text-sm mb-4">Agrégalo a tu compra y se suma al total.</p>
-<div id="dulces" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
-<p class="mt-4 bg-white/10 p-4 rounded-2xl">Dulcería seleccionada: <b id="dulce-sel" class="text-yellow-400">Nada aún</b> • <b id="total-dulce">S/ 0</b></p>
-<button onclick="showTab('cartelera')" class="mt-3 bg-[#E50914] px-6 py-3 rounded-full font-bold">⬅ Volver a comprar boletos</button>
-</div>
-
-<!-- ============ ADMIN / REPORTES ============ -->
-<div id="tab-admin" class="hidden max-w-6xl mx-auto p-4">
-<h2 class="text-3xl font-black">📊 Control de Salas y Reportes</h2>
-<p class="text-gray-400 text-sm">Solo para administrador del cine. Datos guardados en este celular.</p>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
-<div class="bg-[#E50914] p-4 rounded-2xl"><p class="text-xs">BOLETOS VENDIDOS HOY</p><p id="rep-boletos" class="text-3xl font-black">0</p></div>
-<div class="bg-green-600 p-4 rounded-2xl"><p class="text-xs">VENTA TOTAL HOY</p><p id="rep-total" class="text-3xl font-black">S/ 0</p></div>
-<div class="bg-white text-black p-4 rounded-2xl"><p class="text-xs">CLIENTES REGISTRADOS</p><p id="rep-clientes" class="text-3xl font-black">0</p></div>
-<div class="bg-yellow-400 text-black p-4 rounded-2xl"><p class="text-xs">OCUPACIÓN SALAS</p><p id="rep-ocup" class="text-3xl font-black">0%</p></div>
-</div>
-<h3 class="font-black mt-6 mb-2">🎬 Control por Sala</h3>
-<div class="space-y-2 text-sm">
-<div class="bg-white/10 p-3 rounded-xl flex justify-between"><span>Sala 1 - Avatar (2D)</span><b id="sala1">12 / 80 personas</b></div>
-<div class="bg-white/10 p-3 rounded-xl flex justify-between"><span>Sala 2 - Lilo & Stitch (3D)</span><b id="sala2">8 / 60 personas</b></div>
-<div class="bg-white/10 p-3 rounded-xl flex justify-between"><span>Sala 3 - El Conjuro (VIP)</span><b id="sala3">5 / 40 personas</b></div>
-</div>
-<h3 class="font-black mt-6 mb-2">🧾 Últimas Ventas</h3>
-<div id="ventas-lista" class="space-y-2 text-sm"></div>
-<button onclick="borrarDatos()" class="mt-5 bg-gray-700 px-5 py-2 rounded-full text-sm">🗑️ Borrar datos de prueba</button>
-</div>
-
-<footer class="text-center py-8 text-gray-500 text-sm">CINE PLANET HUÁNUCO • Jr. 28 de Julio 123 • © 2026 Diana S. Gerónimo</footer>
+<footer>
+ <h2 style="border:0;color:#e50920">🎬 CINE PLANET</h2>
+ <p>Donde cada historia se convierte en una experiencia.</p>
+ <p>© 2026 CINE PLANET. Todos los derechos reservados.</p>
+</footer>
 
 <script>
-const pelis=[
-{id:1,nombre:"Avatar: Fuego y Cenizas",gen:"Acción • 2h 50m • +13",precio:18,sala:"Sala 1 - 2D",img:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600",horarios:["12:00","15:30","19:00","21:30"]},
-{id:2,nombre:"Lilo & Stitch 2",gen:"Familiar • 1h 50m • ATP",precio:15,sala:"Sala 2 - 3D",img:"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600",horarios:["11:30","14:00","16:30","18:30"]},
-{id:3,nombre:"El Conjuro 4",gen:"Terror • 2h 10m • +14",precio:17,sala:"Sala 3 - VIP",img:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600",horarios:["17:00","20:00","22:00"]},
-{id:4,nombre:"Toy Story 5",gen:"Animación • 1h 45m • ATP",precio:15,sala:"Sala 1 - 2D",img:"https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600",horarios:["11:00","13:00","15:00"]},
-{id:5,nombre:"Rápidos y Furiosos 11",gen:"Acción • 2h 20m • +13",precio:18,sala:"Sala 2 - 3D",img:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600",horarios:["14:00","17:30","21:00"]},
-{id:6,nombre:"Moana 2",gen:"Animación • 1h 55m • ATP",precio:15,sala:"Sala 3 - VIP",img:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600",horarios:["12:30","15:30","18:00"]},
+// DATOS DE PELÍCULAS DE EJEMPLO
+const movies=[
+ {id:1,name:"Interestelar",genre:"Ciencia ficción",price:15,
+ image:"https://image.tmdb.org/t/p/w500/gEU2Qni6E77NI6lCU6MxlNBvIx.jpg",
+ description:"Una aventura más allá de las estrellas.",
+ trailer:"https://www.youtube.com/results?search_query=interestelar+trailer"},
+ {id:2,name:"Avengers: Endgame",genre:"Acción",price:15,
+ image:"https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg",
+ description:"Los héroes se unen para salvar el universo.",
+ trailer:"https://www.youtube.com/results?search_query=avengers+endgame+trailer"},
+ {id:3,name:"Coco",genre:"Animación",price:15,
+ image:"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg",
+ description:"Una aventura familiar llena de música.",
+ trailer:"https://www.youtube.com/results?search_query=coco+trailer"},
+ {id:4,name:"El Conjuro",genre:"Terror",price:15,
+ image:"https://image.tmdb.org/t/p/w500/wVYREutTvI2tmxr6ujrHT704wGF.jpg",
+ description:"Una historia llena de misterio.",
+ trailer:"https://www.youtube.com/results?search_query=el+conjuro+trailer"},
+ {id:5,name:"Titanic",genre:"Romance",price:15,
+ image:"https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
+ description:"Una historia inolvidable.",
+ trailer:"https://www.youtube.com/results?search_query=titanic+trailer"},
+ {id:6,name:"Son como niños",genre:"Comedia",price:15,
+ image:"https://placehold.co/500x700/171717/ffffff?text=Comedia",
+ description:"Una comedia para disfrutar.",
+ trailer:"https://www.youtube.com/results?search_query=son+como+niños+trailer"}
 ];
-const dulces=[
-{nombre:"🍿 Canchita Grande",precio:18},{nombre:"🥤 Gaseosa Grande",precio:10},{nombre:"🍿+🥤 Combo 1",precio:22},{nombre:"🍿🍿+🥤🥤 Combo Pareja",precio:35},{nombre:"🌭 Hot Dog",precio:12},{nombre:"🍫 Chocolates",precio:8},
-];
-let peliSel=null, horaSel="", asientosSel=[], dulceTotal=0, dulceNombres=[];
-let ocupados=new Set([3,7,12,15,22,28,35,40,44,51,58,63,70]);
 
-function renderPelis(){
-document.getElementById('peliculas').innerHTML=pelis.map(p=>`
-<div onclick="elegirPeli(${p.id})" class="cursor-pointer bg-white/10 rounded-2xl overflow-hidden border-2 ${peliSel&&peliSel.id==p.id?'border-[#E50914]':'border-transparent'}">
-<img src="${p.img}" class="w-full h-40 object-cover"><div class="p-3"><h3 class="font-bold text-sm">${p.nombre}</h3><p class="text-xs text-gray-400">${p.gen}</p><p class="text-xs text-yellow-300">${p.sala}</p><p class="font-black text-yellow-400">S/ ${p.precio}.00 <span class="text-white text-xs font-normal">• Click para elegir</span></p></div></div>`).join('');
+let favorites=JSON.parse(localStorage.getItem("cpFavorites")||"[]");
+let points=Number(localStorage.getItem("cpPoints")||0);
+let selectedSeats=[];
+let occupied=["A3","B5","C2","D7","E4"];
+let tickets=JSON.parse(localStorage.getItem("cpTickets")||"[]");
+let votes=JSON.parse(localStorage.getItem("cpVotes")||"{}");
+let cart=[];
+let ticketCount=tickets.length;
+let voteCount=Number(localStorage.getItem("cpVoteCount")||0);
+let orderCount=0;
+let salesChart=null;
+
+const combos=[
+ {name:"Combo clásico",description:"Palomitas + bebida",price:20,emoji:"🍿"},
+ {name:"Combo pareja",description:"2 palomitas + 2 bebidas",price:35,emoji:"🥤"},
+ {name:"Combo familiar",description:"Palomitas grandes + 4 bebidas",price:50,emoji:"👨‍👩‍👧"},
+ {name:"Combo dulce",description:"Dulces + bebida",price:18,emoji:"🍬"}
+];
+
+const rewards=[
+ {name:"Combo de cine",cost:100},
+ {name:"Descuento especial",cost:150},
+ {name:"Beneficio VIP",cost:250}
+];
+
+function go(id){
+ document.getElementById(id).scrollIntoView();
 }
-function elegirPeli(id){ peliSel=pelis.find(p=>p.id==id); asientosSel=[]; horaSel=""; document.getElementById('pel-sel').innerText=peliSel.nombre+" - "+peliSel.sala; renderPelis(); renderHorarios(); renderAsientos(); actualizarTotales(); }
-function renderHorarios(){
-document.getElementById('horarios').innerHTML=peliSel? peliSel.horarios.map(h=>`<button onclick="elegirHora('${h}')" class="px-4 py-2 rounded-full font-bold ${horaSel==h?'bg-[#E50914]':'bg-white/20'}">${h}</button>`).join('') : '<span class="text-gray-400 text-sm">Primero elige una película arriba</span>';
+
+function safe(text){
+ return String(text).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
 }
-function elegirHora(h){ horaSel=h; renderHorarios(); }
-function renderAsientos(){
-let html=""; for(let f=1; f<=8; f++){ html+='<div class="flex gap-1.5">'; for(let c=1; c<=10; c++){ let num=(f-1)*10+c; let clase=ocupados.has(num)?'seat-ocup':(asientosSel.includes(num)?'seat-select':'seat-libre'); html+=`<div class="seat ${clase}" onclick="toggleAsiento(${num})">${String.fromCharCode(64+f)}${c}</div>`; } html+='</div>'; }
-document.getElementById('asientos').innerHTML=html;
+
+// CARTELERA
+function renderMovies(){
+ const search=document.getElementById("searchMovie").value.toLowerCase();
+ const genre=document.getElementById("filterGenre").value;
+ const type=document.getElementById("filterType").value;
+ const grid=document.getElementById("movieGrid");
+ grid.innerHTML="";
+ movies.filter(m=>
+  m.name.toLowerCase().includes(search)&&
+  (!genre||m.genre===genre)&&
+  (type!=="favorite"||favorites.includes(m.id))
+ ).forEach(m=>{
+  grid.innerHTML+=`
+   <div class="card">
+    <img src="${m.image}" alt="${safe(m.name)}"
+    onerror="this.src='https://placehold.co/500x700/171717/ffffff?text=Película'">
+    <div class="content">
+     <span class="badge">${m.genre}</span>
+     <h3 style="margin-top:10px">${safe(m.name)}</h3>
+     <p>${safe(m.description)}</p>
+     <div class="movie-actions">
+      <button onclick="showDetails(${m.id})">Detalles</button>
+      <button class="secondary" onclick="favorite(${m.id})">♡</button>
+     </div>
+     <button onclick="chooseMovie(${m.id})">RESERVAR</button>
+    </div>
+   </div>`;
+ });
+ if(!grid.innerHTML)grid.innerHTML="<p>No se encontraron películas.</p>";
 }
-function toggleAsiento(n){ if(ocupados.has(n)) return; if(asientosSel.includes(n)) asientosSel=asientosSel.filter(x=>x!=n); else asientosSel.push(n); renderAsientos(); actualizarTotales(); }
-function renderDulces(){
-document.getElementById('dulces').innerHTML=dulces.map((d,i)=>`<div class="bg-white/10 p-4 rounded-2xl"><h3 class="font-bold">${d.nombre}</h3><p class="text-yellow-400 font-black">S/ ${d.precio}</p><button onclick="agregarDulce(${i})" class="mt-2 bg-green-600 w-full py-2 rounded-full font-bold text-sm">+ Agregar</button></div>`).join('');
+
+function showDetails(id){
+ const m=movies.find(x=>x.id===id);
+ document.getElementById("movieDetails").innerHTML=`
+  <h3>${safe(m.name)}</h3>
+  <p>${safe(m.description)}</p>
+  <p>Género: ${safe(m.genre)}</p>
+  <a href="${m.trailer}" target="_blank" rel="noopener" style="color:#ff6372">▶ Ver tráiler</a>
+ `;
+ go("detalles");
 }
-function agregarDulce(i){ dulceTotal+=dulces[i].precio; dulceNombres.push(dulces[i].nombre); document.getElementById('dulce-sel').innerText=dulceNombres.join(', '); document.getElementById('total-dulce').innerText='S/ '+dulceTotal; actualizarTotales(); alert('Agregado: '+dulces[i].nombre); }
-function actualizarTotales(){
-let tb=peliSel? asientosSel.length*peliSel.precio:0;
-document.getElementById('asientos-sel').innerText=asientosSel.length? asientosSel.map(n=>String.fromCharCode(64+Math.ceil(n/10))+((n-1)%10+1)).join(', ') : 'Ninguno';
-document.getElementById('total-boletos').innerText='S/ '+tb;
-document.getElementById('total-final').innerText='S/ '+(tb+dulceTotal);
+
+function favorite(id){
+ favorites=favorites.includes(id)
+ ?favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("cpFavorites",JSON.stringify(favorites));
+ renderMovies();renderFavorites();
 }
-function cambiarPago(){
-let v=document.getElementById('pago').value;
-document.getElementById('box-yape').classList.toggle('hidden', v!='Yape' && v!='Plin');
-document.getElementById('box-tarjeta').classList.toggle('hidden', v!='Tarjeta');
-if(v=='Plin') document.getElementById('box-yape').innerHTML='📱 <b>Paga con Plin al:</b> 987 654 321<br>Nombre: Cine Planet Huánuco';
-if(v=='Yape') document.getElementById('box-yape').innerHTML='📱 <b>Paga con Yape al:</b> 987 654 321<br>Nombre: Cine Planet Huánuco';
+
+function renderFavorites(){
+ const grid=document.getElementById("favoriteGrid");
+ grid.innerHTML="";
+ movies.filter(m=>favorites.includes(m.id)).forEach(m=>{
+  grid.innerHTML+=`<div class="card content">
+   <h3>${safe(m.name)}</h3>
+   <p>${safe(m.genre)}</p>
+   <button onclick="chooseMovie(${m.id})">Reservar</button>
+   <button class="secondary" onclick="favorite(${m.id})">Quitar</button>
+  </div>`;
+ });
+ if(!grid.innerHTML)grid.innerHTML="<p class='small'>Todavía no tienes favoritas.</p>";
 }
-function comprar(){
-let nombre=document.getElementById('nombre').value.trim();
-let correo=document.getElementById('correo').value.trim();
-if(!peliSel) return alert('❌ Elige una película');
-if(!horaSel) return alert('❌ Elige un horario');
-if(asientosSel.length==0) return alert('❌ Elige al menos 1 asiento');
-if(!nombre || !correo) return alert('❌ Completa nombre y correo para enviarte tu entrada');
-let total=asientosSel.length*peliSel.precio+dulceTotal;
-let codigo='CP-'+Math.random().toString(36).substring(2,8).toUpperCase();
-let venta={codigo, nombre, correo, peli:peliSel.nombre, hora:horaSel, sala:peliSel.sala, asientos:asientosSel.length, total, pago:document.getElementById('pago').value, fecha:new Date().toLocaleString()};
-let ventas=JSON.parse(localStorage.getItem('cine_ventas')||'[]'); ventas.push(venta); localStorage.setItem('cine_ventas',JSON.stringify(ventas));
-asientosSel.forEach(n=>ocupados.add(n));
-document.getElementById('ticket').classList.remove('hidden');
-document.getElementById('ticket-info').innerHTML=`<b>${nombre}</b><br>🎬 ${venta.peli}<br>🕒 ${venta.hora} • ${venta.sala}<br>💺 Asientos: ${venta.asientos} • Pago: ${venta.pago}<br>🍿 Dulcería: ${dulceNombres.join(', ')||'Ninguna'}<br><b class="text-xl">Total pagado: S/ ${total}</b><br>Código: <b class="text-[#E50914]">${codigo}</b><br>Entrada enviada a: ${correo}`;
-asientosSel=[]; dulceTotal=0; dulceNombres=[]; renderAsientos(); actualizarTotales(); cargarAdmin();
-window.scrollTo(0, document.getElementById('ticket').offsetTop-100);
+
+// RECOMENDADOR POR GÉNERO (NO ES IA EXTERNA)
+function recommend(){
+ const genre=document.getElementById("genre").value;
+ const matches=movies.filter(m=>m.genre===genre);
+ document.getElementById("recommendation").innerHTML=
+ matches.length
+ ?matches.map(m=>`<p>🎬 <b>${safe(m.name)}</b> - ${safe(m.description)}
+ <button onclick="chooseMovie(${m.id})">Elegir</button></p>`).join("")
+ :"Prueba otro género.";
 }
-function showTab(t){
-['cartelera','dulceria','admin'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
-document.getElementById('tab-'+t).classList.remove('hidden');
-['cartelera','dulceria','admin'].forEach(x=>document.getElementById('btn-'+x).classList.remove('tab-act'));
-document.getElementById('btn-'+t).classList.add('tab-act');
-if(t=='admin') cargarAdmin();
+
+function chooseMovie(id){
+ document.getElementById("movieSelect").value=id;
+ resetSeats();go("reservas");
 }
-function cargarAdmin(){
-let ventas=JSON.parse(localStorage.getItem('cine_ventas')||'[]');
-let boletos=ventas.reduce((s,v)=>s+v.asientos,0);
-let total=ventas.reduce((s,v)=>s+v.total,0);
-document.getElementById('rep-boletos').innerText=boletos;
-document.getElementById('rep-total').innerText='S/ '+total;
-document.getElementById('rep-clientes').innerText=ventas.length;
-document.getElementById('rep-ocup').innerText=Math.min(100, Math.round((ocupados.size/80)*100))+'%';
-document.getElementById('ventas-lista').innerHTML=ventas.length? ventas.slice(-5).reverse().map(v=>`<div class="bg-white/10 p-3 rounded-xl">🧾 <b>${v.codigo}</b> - ${v.nombre} - ${v.peli} ${v.hora} - ${v.asientos} asientos - <b class="text-green-400">S/ ${v.total}</b> - ${v.pago}</div>`).join('') : '<p class="text-gray-400">Aún no hay ventas. Haz una compra de prueba.</p>';
+
+// RESERVAS Y ASIENTOS
+function resetSeats(){
+ selectedSeats=[];
+ renderSeats();
 }
-function borrarDatos(){ localStorage.removeItem('cine_ventas'); cargarAdmin(); alert('Datos borrados'); }
-renderPelis(); renderHorarios(); renderAsientos(); renderDulces(); cargarAdmin();
+
+function renderSeats(){
+ const map=document.getElementById("seatMap");
+ map.innerHTML="";
+ ["A","B","C","D","E"].forEach(row=>{
+  for(let n=1;n<=8;n++){
+   const id=row+n;
+   const seat=document.createElement("div");
+   seat.className="seat";
+   seat.textContent=id;
+   if(occupied.includes(id))seat.classList.add("occupied");
+   if(selectedSeats.includes(id))seat.classList.add("selected");
+   seat.onclick=()=>selectSeat(id);
+   map.appendChild(seat);
+  }
+ });
+ updateSeatSummary();
+}
+
+function selectSeat(id){
+ if(occupied.includes(id))return;
+ selectedSeats=selectedSeats.includes(id)
+ ?selectedSeats.filter(s=>s!==id):[...selectedSeats,id];
+ renderSeats();
+}
+
+function updateSeatSummary(){
+ document.getElementById("seatSummary").textContent=
+ "Asientos: "+(selectedSeats.join(", ")||"Ninguno")+
+ " | Total: S/ "+(selectedSeats.length*15).toFixed(2);
+}
+
+function reserve(){
+ if(!selectedSeats.length)return alert("Selecciona un asiento.");
+ const date=document.getElementById("date").value;
+ if(!date)return alert("Selecciona una fecha.");
+ if(date<new Date().toISOString().slice(0,10))return alert("Fecha no válida.");
+
+ const movie=movies.find(m=>m.id===Number(document.getElementById("movieSelect").value));
+ const seats=[...selectedSeats];
+ const id="CP-"+Date.now();
+ const ticket={
+  id,movie:movie.name,date,
+  schedule:document.getElementById("schedule").value,
+  seats,total:seats.length*15
+ };
+ tickets.push(ticket);
+ localStorage.setItem("cpTickets",JSON.stringify(tickets));
+ occupied.push(...seats);
+ selectedSeats=[];
+ ticketCount++;
+ renderSeats();renderTicket(ticket);
+ points+=Math.floor(ticket.total);
+ updatePoints();
+ updateAdmin();
+ document.getElementById("notification").textContent="Nueva entrada de demostración creada.";
+ alert("Entrada de demostración generada. No es una reserva confirmada por el servidor.");
+ go("entradas");
+}
+
+// QR Y ENTRADAS DE DEMOSTRACIÓN
+function renderTicket(t){
+ document.getElementById("ticket").innerHTML=`
+  <h3>🎟️ CINE PLANET - ENTRADA DE DEMOSTRACIÓN</h3>
+  <p>Película: ${safe(t.movie)}</p>
+  <p>Fecha: ${safe(t.date)}</p>
+  <p>Horario: ${safe(t.schedule)}</p>
+  <p>Asientos: ${safe(t.seats.join(", "))}</p>
+  <p>Total: S/ ${t.total.toFixed(2)}</p>
+  <p>Código de demostración: ${safe(t.id)}</p>
+  <p>Estado: Pendiente de validación del servidor</p>`;
+ const qr=document.getElementById("qr");
+ qr.innerHTML="";
+ if(window.QRCode){
+  new QRCode(qr,{text:t.id,width:150,height:150});
+ }else{qr.textContent=t.id;}
+}
+
+// COMBOS
+function renderCombos(){
+ document.getElementById("comboGrid").innerHTML=combos.map((c,i)=>`
+  <div class="card content">
+   <h2 style="border:0">${c.emoji}</h2>
+   <h3>${safe(c.name)}</h3>
+   <p>${safe(c.description)}</p>
+   <p>S/ ${c.price.toFixed(2)}</p>
+   <button onclick="addCombo(${i})">AGREGAR</button>
+  </div>`).join("");
+}
+
+function addCombo(i){
+ cart.push(combos[i]);
+ orderCount++;
+ renderCart();updateAdmin();
+}
+
+function renderCart(){
+ document.getElementById("cart").innerHTML=cart.length
+ ?cart.map((c,i)=>`<p>${safe(c.name)} - S/ ${c.price.toFixed(2)}
+ <button class="secondary" onclick="removeCombo(${i})">Quitar</button></p>`).join("")
+ :"Tu pedido está vacío.";
+ const total=cart.reduce((sum,c)=>sum+c.price,0);
+ document.getElementById("cartTotal").textContent="Total: S/ "+total.toFixed(2);
+}
+
+function removeCombo(i){
+ cart.splice(i,1);renderCart();
+ orderCount=cart.length;updateAdmin();
+}
+
+// CLUB VIP
+function updatePoints(){
+ localStorage.setItem("cpPoints",points);
+ document.getElementById("points").textContent=points;
+}
+
+function renderRewards(){
+ document.getElementById("rewards").innerHTML=rewards.map((r,i)=>`
+  <div class="card content">
+   <h3>🎁 ${safe(r.name)}</h3>
+   <p>${r.cost} puntos</p>
+   <button onclick="redeem(${i})">CANJEAR</button>
+  </div>`).join("");
+}
+
+function redeem(i){
+ const r=rewards[i];
+ if(points<r.cost){
+  document.getElementById("rewardMessage").textContent="No tienes suficientes puntos.";
+  return;
+ }
+ points-=r.cost;updatePoints();
+ document.getElementById("rewardMessage").textContent=
+ "Solicitud de canje de demostración: "+r.name+".";
+ updateAdmin();
+}
+
+// VOTACIONES DE DEMOSTRACIÓN
+function vote(){
+ const choice=document.getElementById("voteMovie").value;
+ votes[choice]=(votes[choice]||0)+1;
+ voteCount++;
+ localStorage.setItem("cpVotes",JSON.stringify(votes));
+ localStorage.setItem("cpVoteCount",voteCount);
+ document.getElementById("votes").innerHTML=
+ Object.entries(votes).map(([k,v])=>`<p>${safe(k)}: ${v} voto(s)</p>`).join("");
+ updateAdmin();
+}
+
+// EVENTOS
+function eventSignup(name){
+ document.getElementById("eventMessage").textContent=
+ "Has mostrado interés en: "+name+". Registro de demostración.";
+}
+
+function birthday(){
+ document.getElementById("eventMessage").innerHTML=
+ "Para solicitar una celebración real se necesita conectar un formulario con el servidor.";
+}
+
+// NOTIFICACIONES
+function notify(){
+ document.getElementById("notification").textContent=
+ "🔔 ¡Descubre nuestras películas, promociones y eventos!";
+}
+
+// CHATBOT DE REGLAS BÁSICAS
+function toggleChat(){
+ const box=document.getElementById("chatbox");
+ box.style.display=box.style.display==="block"?"none":"block";
+}
+
+function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const msg=input.value.trim();
+ if(!msg)return;
+ const messages=document.getElementById("messages");
+ const user=document.createElement("div");
+ user.className="message";
+ user.textContent="Tú: "+msg;
+ messages.appendChild(user);
+ const t=msg.toLowerCase();
+ let answer="Puedes consultar nuestra cartelera, horarios, reservas, entradas y promociones.";
+ if(t.includes("precio"))answer="El precio de demostración es S/ 15 por asiento.";
+ else if(t.includes("horario"))answer="Los horarios de ejemplo son 12 PM, 3 PM, 6 PM y 9 PM.";
+ else if(t.includes("reserva"))answer="Entra a Reservas, elige película, fecha, horario y asiento.";
+ else if(t.includes("película"))answer="Puedes revisar nuestra cartelera y recomendaciones.";
+ else if(t.includes("punto"))answer="En Club VIP puedes consultar tus puntos.";
+ else if(t.includes("combo"))answer="En la sección Combos puedes consultar nuestros productos.";
+ else if(t.includes("hola"))answer="¡Hola! Bienvenido a CINE PLANET.";
+ const bot=document.createElement("div");
+ bot.className="message";bot.textContent="Asistente: "+answer;
+ messages.appendChild(bot);
+ messages.scrollTop=messages.scrollHeight;
+ input.value="";
+}
+
+// ADMINISTRACIÓN
+function updateAdmin(){
+ document.getElementById("adminTickets").textContent=ticketCount;
+ document.getElementById("adminPoints").textContent=points;
+ document.getElementById("adminOrders").textContent=orderCount;
+ document.getElementById("adminVotes").textContent=voteCount;
+}
+
+function initChart(){
+ if(!window.Chart)return;
+ salesChart=new Chart(document.getElementById("salesChart"),{
+  type:"bar",
+  data:{
+   labels:["Entradas","Puntos","Pedidos","Votos"],
+   datasets:[{label:"Actividad de demostración",
+    data:[ticketCount,points,orderCount,voteCount]}]
+  },
+  options:{responsive:true,plugins:{legend:{labels:{color:"white"}}},
+   scales:{x:{ticks:{color:"white"}},y:{ticks:{color:"white"}}}}
+ });
+}
+
+function init(){
+ renderMovies();
+ renderFavorites();
+ renderSeats();
+ renderCombos();
+ renderCart();
+ renderRewards();
+ updatePoints();
+ updateAdmin();
+ initChart();
+ const today=new Date().toISOString().slice(0,10);
+ document.getElementById("date").min=today;
+ document.getElementById("date").value=today;
+ document.getElementById("movieSelect").innerHTML=
+ movies.map(m=>`<option value="${m.id}">${safe(m.name)}</option>`).join("");
+ document.getElementById("votes").innerHTML=
+ Object.entries(votes).map(([k,v])=>`<p>${safe(k)}: ${v} voto(s)</p>`).join("");
+}
+
+init();
 </script>
+
 </body>
 </html>
