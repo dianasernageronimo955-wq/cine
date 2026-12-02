@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINE PLANET HUÁNUCO - Sistema Completo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Poppins',sans-serif;background:#0B0B18;color:white}
+.seat{width:32px;height:32px;border-radius:8px 8px 4px 4px;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;font-weight:700}
+.seat-libre{background:#22c55e;color:white}
+.seat-select{background:#E50914;color:white;transform:scale(1.1)}
+.seat-ocup{background:#3f3f46;color:#71717a;cursor:not-allowed}
+.tab-act{background:#E50914!important;color:white!important}
+input,select{color:black!important}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="bg-[#E50914] p-4 sticky top-0 z-50 flex justify-between items-center">
+<div class="flex items-center gap-2"><div class="bg-white text-[#E50914] font-black px-3 py-1 rounded-lg">CINE</div><div class="font-black text-xl leading-none">PLANET<br><span class="text-[10px] tracking-widest font-normal">HUÁNUCO • SISTEMA</span></div></div>
+<div class="flex gap-2 text-sm">
+<button onclick="showTab('cartelera')" id="btn-cartelera" class="tab-act bg-white/20 px-3 py-2 rounded-full font-bold">🎬 Cartelera</button>
+<button onclick="showTab('dulceria')" id="btn-dulceria" class="bg-white/20 px-3 py-2 rounded-full font-bold">🍿 Dulcería</button>
+<button onclick="showTab('admin')" id="btn-admin" class="bg-black px-3 py-2 rounded-full font-bold">📊 Admin</button>
+</div>
+</header>
+
+<!-- AVISO -->
+<div class="bg-yellow-400 text-black text-center py-2 text-xs font-bold">✅ SISTEMA COMPLETO PARA EXAMEN • Diana S. Gerónimo • Huánuco 2026</div>
+
+<!-- ============ CARTELERA ============ -->
+<div id="tab-cartelera" class="max-w-6xl mx-auto p-4">
+<h1 class="text-3xl font-black mt-2">Vive el Cine en Huánuco 🍿</h1>
+<p class="text-gray-400 text-sm">Elige película, horario, sala y tus asientos. Paga con Yape, Plin o Tarjeta.</p>
+
+<!-- PELICULAS -->
+<h2 class="font-black text-xl mt-6 mb-3">1. Elige Película 🎬</h2>
+<div id="peliculas" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+
+<!-- HORARIOS Y SALA -->
+<h2 class="font-black text-xl mt-8 mb-3">2. Elige Horario y Sala 🕒</h2>
+<div class="bg-white/10 p-4 rounded-2xl">
+<p class="text-sm mb-2">Película seleccionada: <b id="pel-sel" class="text-yellow-400">Ninguna - elige arriba</b></p>
+<div id="horarios" class="flex flex-wrap gap-2"></div>
+<p class="text-xs text-gray-400 mt-3">Salas: Sala 1 (2D - 80 asientos) • Sala 2 (3D - 60 asientos) • Sala 3 (VIP - 40 asientos)</p>
+</div>
+
+<!-- ASIENTOS -->
+<h2 class="font-black text-xl mt-8 mb-3">3. Elige tus Asientos 💺</h2>
+<div class="bg-white/10 p-4 rounded-2xl">
+<div class="bg-white text-black text-center py-2 rounded-lg font-black mb-4">📽️ PANTALLA</div>
+<div class="flex justify-center gap-2 text-[11px] mb-3"><span>🟩 Libre</span><span>🟥 Tu asiento</span><span>⬛ Ocupado</span></div>
+<div id="asientos" class="flex flex-col items-center gap-1.5"></div>
+<p class="text-center mt-3 text-sm">Asientos elegidos: <b id="asientos-sel" class="text-yellow-400">Ninguno</b> • Total boletos: <b id="total-boletos" class="text-green-400">S/ 0</b></p>
+</div>
+
+<!-- CLIENTE + PAGO -->
+<h2 class="font-black text-xl mt-8 mb-3">4. Tus Datos + Pago 💳</h2>
+<div class="bg-white/10 p-4 rounded-2xl grid md:grid-cols-2 gap-4">
+<div class="space-y-3">
+<label class="text-sm font-bold">Nombre completo *</label><input id="nombre" placeholder="Ej: Diana Gerónimo" class="w-full p-3 rounded-xl">
+<label class="text-sm font-bold">Correo (te llega tu entrada) *</label><input id="correo" placeholder="ejemplo@gmail.com" class="w-full p-3 rounded-xl">
+<label class="text-sm font-bold">DNI</label><input id="dni" placeholder="12345678" class="w-full p-3 rounded-xl">
+</div>
+<div class="space-y-3">
+<label class="text-sm font-bold">Método de Pago *</label>
+<select id="pago" onchange="cambiarPago()" class="w-full p-3 rounded-xl">
+<option value="Yape">🟣 Yape</option>
+<option value="Plin">🔵 Plin</option>
+<option value="Tarjeta">💳 Tarjeta Visa / Mastercard</option>
+<option value="Efectivo">💵 Efectivo en boletería</option>
+</select>
+<div id="box-yape" class="bg-purple-600 p-3 rounded-xl text-sm">📱 <b>Paga con Yape al:</b> 987 654 321<br>Nombre: Cine Planet Huánuco<br><span class="text-xs">Pon en nota tu código de reserva</span></div>
+<div id="box-tarjeta" class="hidden space-y-2"><input placeholder="Número de tarjeta 4111..." class="w-full p-3 rounded-xl"><div class="flex gap-2"><input placeholder="MM/AA" class="w-1/2 p-3 rounded-xl"><input placeholder="CVV" class="w-1/2 p-3 rounded-xl"></div></div>
+<div class="bg-black/40 p-3 rounded-xl text-sm">Total a pagar: <b id="total-final" class="text-2xl text-yellow-400">S/ 0</b><br><span class="text-xs text-gray-400">Boletos + Dulcería</span></div>
+<button onclick="comprar()" class="w-full bg-[#E50914] py-4 rounded-full font-black text-lg">✅ CONFIRMAR COMPRA Y GENERAR ENTRADA</button>
+</div>
+</div>
+
+<!-- TICKET -->
+<div id="ticket" class="hidden mt-6 bg-white text-black p-5 rounded-2xl text-center">
+<h3 class="font-black text-2xl text-[#E50914]">🎟️ ¡ENTRADA GENERADA!</h3>
+<p id="ticket-info" class="mt-3 text-sm"></p>
+<div class="text-4xl tracking-widest font-black my-3">⬛⬜⬛⬜⬛</div>
+<p class="text-xs text-gray-500">Muestra este código en puerta. Se envió copia a tu correo.</p>
+<button onclick="document.getElementById('ticket').classList.add('hidden')" class="mt-3 bg-black text-white px-5 py-2 rounded-full text-sm">Cerrar</button>
+</div>
+</div>
+
+<!-- ============ DULCERIA ============ -->
+<div id="tab-dulceria" class="hidden max-w-6xl mx-auto p-4">
+<h2 class="text-3xl font-black">🍿 Dulcería</h2>
+<p class="text-gray-400 text-sm mb-4">Agrégalo a tu compra y se suma al total.</p>
+<div id="dulces" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+<p class="mt-4 bg-white/10 p-4 rounded-2xl">Dulcería seleccionada: <b id="dulce-sel" class="text-yellow-400">Nada aún</b> • <b id="total-dulce">S/ 0</b></p>
+<button onclick="showTab('cartelera')" class="mt-3 bg-[#E50914] px-6 py-3 rounded-full font-bold">⬅ Volver a comprar boletos</button>
+</div>
+
+<!-- ============ ADMIN / REPORTES ============ -->
+<div id="tab-admin" class="hidden max-w-6xl mx-auto p-4">
+<h2 class="text-3xl font-black">📊 Control de Salas y Reportes</h2>
+<p class="text-gray-400 text-sm">Solo para administrador del cine. Datos guardados en este celular.</p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
+<div class="bg-[#E50914] p-4 rounded-2xl"><p class="text-xs">BOLETOS VENDIDOS HOY</p><p id="rep-boletos" class="text-3xl font-black">0</p></div>
+<div class="bg-green-600 p-4 rounded-2xl"><p class="text-xs">VENTA TOTAL HOY</p><p id="rep-total" class="text-3xl font-black">S/ 0</p></div>
+<div class="bg-white text-black p-4 rounded-2xl"><p class="text-xs">CLIENTES REGISTRADOS</p><p id="rep-clientes" class="text-3xl font-black">0</p></div>
+<div class="bg-yellow-400 text-black p-4 rounded-2xl"><p class="text-xs">OCUPACIÓN SALAS</p><p id="rep-ocup" class="text-3xl font-black">0%</p></div>
+</div>
+<h3 class="font-black mt-6 mb-2">🎬 Control por Sala</h3>
+<div class="space-y-2 text-sm">
+<div class="bg-white/10 p-3 rounded-xl flex justify-between"><span>Sala 1 - Avatar (2D)</span><b id="sala1">12 / 80 personas</b></div>
+<div class="bg-white/10 p-3 rounded-xl flex justify-between"><span>Sala 2 - Lilo & Stitch (3D)</span><b id="sala2">8 / 60 personas</b></div>
+<div class="bg-white/10 p-3 rounded-xl flex justify-between"><span>Sala 3 - El Conjuro (VIP)</span><b id="sala3">5 / 40 personas</b></div>
+</div>
+<h3 class="font-black mt-6 mb-2">🧾 Últimas Ventas</h3>
+<div id="ventas-lista" class="space-y-2 text-sm"></div>
+<button onclick="borrarDatos()" class="mt-5 bg-gray-700 px-5 py-2 rounded-full text-sm">🗑️ Borrar datos de prueba</button>
+</div>
+
+<footer class="text-center py-8 text-gray-500 text-sm">CINE PLANET HUÁNUCO • Jr. 28 de Julio 123 • © 2026 Diana S. Gerónimo</footer>
+
+<script>
+const pelis=[
+{id:1,nombre:"Avatar: Fuego y Cenizas",gen:"Acción • 2h 50m • +13",precio:18,sala:"Sala 1 - 2D",img:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600",horarios:["12:00","15:30","19:00","21:30"]},
+{id:2,nombre:"Lilo & Stitch 2",gen:"Familiar • 1h 50m • ATP",precio:15,sala:"Sala 2 - 3D",img:"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600",horarios:["11:30","14:00","16:30","18:30"]},
+{id:3,nombre:"El Conjuro 4",gen:"Terror • 2h 10m • +14",precio:17,sala:"Sala 3 - VIP",img:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600",horarios:["17:00","20:00","22:00"]},
+{id:4,nombre:"Toy Story 5",gen:"Animación • 1h 45m • ATP",precio:15,sala:"Sala 1 - 2D",img:"https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600",horarios:["11:00","13:00","15:00"]},
+{id:5,nombre:"Rápidos y Furiosos 11",gen:"Acción • 2h 20m • +13",precio:18,sala:"Sala 2 - 3D",img:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600",horarios:["14:00","17:30","21:00"]},
+{id:6,nombre:"Moana 2",gen:"Animación • 1h 55m • ATP",precio:15,sala:"Sala 3 - VIP",img:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600",horarios:["12:30","15:30","18:00"]},
+];
+const dulces=[
+{nombre:"🍿 Canchita Grande",precio:18},{nombre:"🥤 Gaseosa Grande",precio:10},{nombre:"🍿+🥤 Combo 1",precio:22},{nombre:"🍿🍿+🥤🥤 Combo Pareja",precio:35},{nombre:"🌭 Hot Dog",precio:12},{nombre:"🍫 Chocolates",precio:8},
+];
+let peliSel=null, horaSel="", asientosSel=[], dulceTotal=0, dulceNombres=[];
+let ocupados=new Set([3,7,12,15,22,28,35,40,44,51,58,63,70]);
+
+function renderPelis(){
+document.getElementById('peliculas').innerHTML=pelis.map(p=>`
+<div onclick="elegirPeli(${p.id})" class="cursor-pointer bg-white/10 rounded-2xl overflow-hidden border-2 ${peliSel&&peliSel.id==p.id?'border-[#E50914]':'border-transparent'}">
+<img src="${p.img}" class="w-full h-40 object-cover"><div class="p-3"><h3 class="font-bold text-sm">${p.nombre}</h3><p class="text-xs text-gray-400">${p.gen}</p><p class="text-xs text-yellow-300">${p.sala}</p><p class="font-black text-yellow-400">S/ ${p.precio}.00 <span class="text-white text-xs font-normal">• Click para elegir</span></p></div></div>`).join('');
+}
+function elegirPeli(id){ peliSel=pelis.find(p=>p.id==id); asientosSel=[]; horaSel=""; document.getElementById('pel-sel').innerText=peliSel.nombre+" - "+peliSel.sala; renderPelis(); renderHorarios(); renderAsientos(); actualizarTotales(); }
+function renderHorarios(){
+document.getElementById('horarios').innerHTML=peliSel? peliSel.horarios.map(h=>`<button onclick="elegirHora('${h}')" class="px-4 py-2 rounded-full font-bold ${horaSel==h?'bg-[#E50914]':'bg-white/20'}">${h}</button>`).join('') : '<span class="text-gray-400 text-sm">Primero elige una película arriba</span>';
+}
+function elegirHora(h){ horaSel=h; renderHorarios(); }
+function renderAsientos(){
+let html=""; for(let f=1; f<=8; f++){ html+='<div class="flex gap-1.5">'; for(let c=1; c<=10; c++){ let num=(f-1)*10+c; let clase=ocupados.has(num)?'seat-ocup':(asientosSel.includes(num)?'seat-select':'seat-libre'); html+=`<div class="seat ${clase}" onclick="toggleAsiento(${num})">${String.fromCharCode(64+f)}${c}</div>`; } html+='</div>'; }
+document.getElementById('asientos').innerHTML=html;
+}
+function toggleAsiento(n){ if(ocupados.has(n)) return; if(asientosSel.includes(n)) asientosSel=asientosSel.filter(x=>x!=n); else asientosSel.push(n); renderAsientos(); actualizarTotales(); }
+function renderDulces(){
+document.getElementById('dulces').innerHTML=dulces.map((d,i)=>`<div class="bg-white/10 p-4 rounded-2xl"><h3 class="font-bold">${d.nombre}</h3><p class="text-yellow-400 font-black">S/ ${d.precio}</p><button onclick="agregarDulce(${i})" class="mt-2 bg-green-600 w-full py-2 rounded-full font-bold text-sm">+ Agregar</button></div>`).join('');
+}
+function agregarDulce(i){ dulceTotal+=dulces[i].precio; dulceNombres.push(dulces[i].nombre); document.getElementById('dulce-sel').innerText=dulceNombres.join(', '); document.getElementById('total-dulce').innerText='S/ '+dulceTotal; actualizarTotales(); alert('Agregado: '+dulces[i].nombre); }
+function actualizarTotales(){
+let tb=peliSel? asientosSel.length*peliSel.precio:0;
+document.getElementById('asientos-sel').innerText=asientosSel.length? asientosSel.map(n=>String.fromCharCode(64+Math.ceil(n/10))+((n-1)%10+1)).join(', ') : 'Ninguno';
+document.getElementById('total-boletos').innerText='S/ '+tb;
+document.getElementById('total-final').innerText='S/ '+(tb+dulceTotal);
+}
+function cambiarPago(){
+let v=document.getElementById('pago').value;
+document.getElementById('box-yape').classList.toggle('hidden', v!='Yape' && v!='Plin');
+document.getElementById('box-tarjeta').classList.toggle('hidden', v!='Tarjeta');
+if(v=='Plin') document.getElementById('box-yape').innerHTML='📱 <b>Paga con Plin al:</b> 987 654 321<br>Nombre: Cine Planet Huánuco';
+if(v=='Yape') document.getElementById('box-yape').innerHTML='📱 <b>Paga con Yape al:</b> 987 654 321<br>Nombre: Cine Planet Huánuco';
+}
+function comprar(){
+let nombre=document.getElementById('nombre').value.trim();
+let correo=document.getElementById('correo').value.trim();
+if(!peliSel) return alert('❌ Elige una película');
+if(!horaSel) return alert('❌ Elige un horario');
+if(asientosSel.length==0) return alert('❌ Elige al menos 1 asiento');
+if(!nombre || !correo) return alert('❌ Completa nombre y correo para enviarte tu entrada');
+let total=asientosSel.length*peliSel.precio+dulceTotal;
+let codigo='CP-'+Math.random().toString(36).substring(2,8).toUpperCase();
+let venta={codigo, nombre, correo, peli:peliSel.nombre, hora:horaSel, sala:peliSel.sala, asientos:asientosSel.length, total, pago:document.getElementById('pago').value, fecha:new Date().toLocaleString()};
+let ventas=JSON.parse(localStorage.getItem('cine_ventas')||'[]'); ventas.push(venta); localStorage.setItem('cine_ventas',JSON.stringify(ventas));
+asientosSel.forEach(n=>ocupados.add(n));
+document.getElementById('ticket').classList.remove('hidden');
+document.getElementById('ticket-info').innerHTML=`<b>${nombre}</b><br>🎬 ${venta.peli}<br>🕒 ${venta.hora} • ${venta.sala}<br>💺 Asientos: ${venta.asientos} • Pago: ${venta.pago}<br>🍿 Dulcería: ${dulceNombres.join(', ')||'Ninguna'}<br><b class="text-xl">Total pagado: S/ ${total}</b><br>Código: <b class="text-[#E50914]">${codigo}</b><br>Entrada enviada a: ${correo}`;
+asientosSel=[]; dulceTotal=0; dulceNombres=[]; renderAsientos(); actualizarTotales(); cargarAdmin();
+window.scrollTo(0, document.getElementById('ticket').offsetTop-100);
+}
+function showTab(t){
+['cartelera','dulceria','admin'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+document.getElementById('tab-'+t).classList.remove('hidden');
+['cartelera','dulceria','admin'].forEach(x=>document.getElementById('btn-'+x).classList.remove('tab-act'));
+document.getElementById('btn-'+t).classList.add('tab-act');
+if(t=='admin') cargarAdmin();
+}
+function cargarAdmin(){
+let ventas=JSON.parse(localStorage.getItem('cine_ventas')||'[]');
+let boletos=ventas.reduce((s,v)=>s+v.asientos,0);
+let total=ventas.reduce((s,v)=>s+v.total,0);
+document.getElementById('rep-boletos').innerText=boletos;
+document.getElementById('rep-total').innerText='S/ '+total;
+document.getElementById('rep-clientes').innerText=ventas.length;
+document.getElementById('rep-ocup').innerText=Math.min(100, Math.round((ocupados.size/80)*100))+'%';
+document.getElementById('ventas-lista').innerHTML=ventas.length? ventas.slice(-5).reverse().map(v=>`<div class="bg-white/10 p-3 rounded-xl">🧾 <b>${v.codigo}</b> - ${v.nombre} - ${v.peli} ${v.hora} - ${v.asientos} asientos - <b class="text-green-400">S/ ${v.total}</b> - ${v.pago}</div>`).join('') : '<p class="text-gray-400">Aún no hay ventas. Haz una compra de prueba.</p>';
+}
+function borrarDatos(){ localStorage.removeItem('cine_ventas'); cargarAdmin(); alert('Datos borrados'); }
+renderPelis(); renderHorarios(); renderAsientos(); renderDulces(); cargarAdmin();
+</script>
+</body>
+</html>
